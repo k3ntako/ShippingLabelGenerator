@@ -8,6 +8,19 @@
 import SwiftUI
 
 struct ContentView: View {
+    #if DEBUG
+    @State private var fromName = "Jane Smith"
+    @State private var fromAddress = "123 Market Street"
+    @State private var fromCity = "San Francisco"
+    @State private var fromState = "CA"
+    @State private var fromZip = "94102"
+    
+    @State private var toName = "John Doe"
+    @State private var toAddress = "456 Broadway Avenue"
+    @State private var toCity = "New York"
+    @State private var toState = "NY"
+    @State private var toZip = "10013"
+    #else
     @State private var fromName = ""
     @State private var fromAddress = ""
     @State private var fromCity = ""
@@ -19,6 +32,7 @@ struct ContentView: View {
     @State private var toCity = ""
     @State private var toState = ""
     @State private var toZip = ""
+    #endif
     
     @State private var showingPreview = false
     
