@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var contactsManager = ContactsManager()
+    
     #if DEBUG
     @State private var fromName = "Jane Smith"
     @State private var fromAddress = "123 Market Street"
@@ -34,6 +36,8 @@ struct ContentView: View {
     @State private var toZip = ""
     #endif
     
+    @State private var selectedFromContact: ContactsManager.ContactInfo?
+    @State private var selectedToContact: ContactsManager.ContactInfo?
     @State private var showingPreview = false
     
     var body: some View {
@@ -58,9 +62,28 @@ struct ContentView: View {
                 // From Section
                 GroupBox {
                     VStack(alignment: .leading, spacing: 16) {
-                        Label("Sender Information", systemImage: "person.fill")
-                            .font(.headline)
-                            .foregroundStyle(.blue)
+                        HStack {
+                            Label("Sender Information", systemImage: "person.fill")
+                                .font(.headline)
+                                .foregroundStyle(.blue)
+                            
+                            Spacer()
+                            
+                            if !contactsManager.contacts.isEmpty {
+                                Menu {
+                                    ForEach(contactsManager.contacts) { contact in
+                                        Button(contact.displayName) {
+                                            fillFromContact(contact)
+                                        }
+                                    }
+                                } label: {
+                                    Label("From Contacts", systemImage: "person.crop.circle.fill")
+                                        .font(.caption)
+                                }
+                                .menuStyle(.borderlessButton)
+                                .fixedSize()
+                            }
+                        }
                         
                         TextField("Name", text: $fromName)
                             .textFieldStyle(.roundedBorder)
@@ -87,9 +110,28 @@ struct ContentView: View {
                 // To Section
                 GroupBox {
                     VStack(alignment: .leading, spacing: 16) {
-                        Label("Recipient Information", systemImage: "location.fill")
-                            .font(.headline)
-                            .foregroundStyle(.green)
+                        HStack {
+                            Label("Recipient Information", systemImage: "location.fill")
+                                .font(.headline)
+                                .foregroundStyle(.green)
+                            
+                            Spacer()
+                            
+                            if !contactsManager.contacts.isEmpty {
+                                Menu {
+                                    ForEach(contactsManager.contacts) { contact in
+                                        Button(contact.displayName) {
+                                            fillToContact(contact)
+                                        }
+                                    }
+                                } label: {
+                                    Label("From Contacts", systemImage: "person.crop.circle.fill")
+                                        .font(.caption)
+                                }
+                                .menuStyle(.borderlessButton)
+                                .fixedSize()
+                            }
+                        }
                         
                         TextField("Name", text: $toName)
                             .textFieldStyle(.roundedBorder)
@@ -130,9 +172,18 @@ struct ContentView: View {
                 .padding(.top, 8)
             }
             .padding()
-            .frame(minWidth: 400, maxWidth: .infinity, minHeight: 650, maxHeight: .infinity)
-            .fixedSize(horizontal: false, vertical: false)
+            .frame(width: 450, height: 650)
             .navigationTitle("Shipping Labels")
+            .task {
+                // Run contacts loading on background thread
+                Task.detached {
+                    if await contactsManager.authorizationStatus == .notDetermined {
+                        _ = await contactsManager.requestAccess()
+                    } else if await contactsManager.authorizationStatus == .authorized {
+                        await contactsManager.fetchContacts()
+                    }
+                }
+            }
             .sheet(isPresented: $showingPreview) {
                 ShippingLabelPreview(
                     fromName: fromName,
@@ -155,6 +206,24 @@ struct ContentView: View {
         !fromState.isEmpty && !fromZip.isEmpty &&
         !toName.isEmpty && !toAddress.isEmpty && !toCity.isEmpty &&
         !toState.isEmpty && !toZip.isEmpty
+    }
+    
+    private func fillFromContact(_ contact: ContactsManager.ContactInfo) {
+        fromName = contact.name
+        fromAddress = contact.address
+        fromCity = contact.city
+        fromState = contact.state
+        fromZip = contact.zip
+        selectedFromContact = contact
+    }
+    
+    private func fillToContact(_ contact: ContactsManager.ContactInfo) {
+        toName = contact.name
+        toAddress = contact.address
+        toCity = contact.city
+        toState = contact.state
+        toZip = contact.zip
+        selectedToContact = contact
     }
 }
 
