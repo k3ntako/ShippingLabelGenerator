@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+internal import Contacts
 
 struct ContentView: View {
     @State private var contactsManager = ContactsManager()

@@ -72,49 +72,54 @@ class ContactsManager {
     }
     
     func fetchContacts() async {
-        let store = CNContactStore()
-        let keys = [
-            CNContactGivenNameKey,
-            CNContactFamilyNameKey,
-            CNContactPostalAddressesKey
-        ] as [CNKeyDescriptor]
-        
-        let request = CNContactFetchRequest(keysToFetch: keys)
-        
-        var fetchedContacts: [ContactInfo] = []
-        
-        do {
-            try store.enumerateContacts(with: request) { contact, _ in
-                // Process each postal address
-                for address in contact.postalAddresses {
-                    let postalAddress = address.value
-                    let fullName = "\(contact.givenName) \(contact.familyName)".trimmingCharacters(in: .whitespaces)
-                    
-                    let contactInfo = ContactInfo(
-                        id: contact.identifier + (address.identifier ?? ""),
-                        name: fullName,
-                        address: postalAddress.street,
-                        city: postalAddress.city,
-                        state: postalAddress.state,
-                        zip: postalAddress.postalCode
-                    )
-                    
-                    // Only add contacts with complete address information
-                    if !contactInfo.name.isEmpty &&
-                       !contactInfo.address.isEmpty &&
-                       !contactInfo.city.isEmpty &&
-                       !contactInfo.state.isEmpty &&
-                       !contactInfo.zip.isEmpty {
-                        fetchedContacts.append(contactInfo)
+        // Explicitly run the contacts enumeration on a background thread
+        let fetchedContacts = await Task.detached {
+            let store = CNContactStore()
+            let keys = [
+                CNContactGivenNameKey,
+                CNContactFamilyNameKey,
+                CNContactPostalAddressesKey
+            ] as [CNKeyDescriptor]
+            
+            let request = CNContactFetchRequest(keysToFetch: keys)
+            
+            var contacts: [ContactInfo] = []
+            
+            do {
+                try store.enumerateContacts(with: request) { contact, _ in
+                    // Process each postal address
+                    for address in contact.postalAddresses {
+                        let postalAddress = address.value
+                        let fullName = "\(contact.givenName) \(contact.familyName)".trimmingCharacters(in: .whitespaces)
+                        
+                        let contactInfo = ContactInfo(
+                            id: contact.identifier + address.identifier,
+                            name: fullName,
+                            address: postalAddress.street,
+                            city: postalAddress.city,
+                            state: postalAddress.state,
+                            zip: postalAddress.postalCode
+                        )
+                        
+                        // Only add contacts with complete address information
+                        if !contactInfo.name.isEmpty &&
+                           !contactInfo.address.isEmpty &&
+                           !contactInfo.city.isEmpty &&
+                           !contactInfo.state.isEmpty &&
+                           !contactInfo.zip.isEmpty {
+                            contacts.append(contactInfo)
+                        }
                     }
                 }
+            } catch {
+                print("Error fetching contacts: \(error)")
             }
             
-            await MainActor.run {
-                self.contacts = fetchedContacts.sorted { $0.name < $1.name }
-            }
-        } catch {
-            print("Error fetching contacts: \(error)")
+            return contacts
+        }.value
+        
+        await MainActor.run {
+            self.contacts = fetchedContacts.sorted { $0.name < $1.name }
         }
     }
 }
