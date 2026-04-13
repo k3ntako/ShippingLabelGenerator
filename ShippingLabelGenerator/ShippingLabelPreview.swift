@@ -6,6 +6,8 @@
 //
 
 import SwiftUI
+import PDFKit
+import UniformTypeIdentifiers
 
 struct ShippingLabelPreview: View {
     let fromName: String
@@ -21,10 +23,12 @@ struct ShippingLabelPreview: View {
     let toZip: String
     
     @Environment(\.dismiss) private var dismiss
+    @State private var showingSavePanel = false
     
     var body: some View {
         NavigationStack {
-            VStack {
+            VStack(spacing: 20) {
+                // Preview
                 ShippingLabelView(
                     fromName: fromName,
                     fromAddress: fromAddress,
@@ -37,18 +41,38 @@ struct ShippingLabelPreview: View {
                     toState: toState,
                     toZip: toZip
                 )
+                .frame(width: 600, height: 400)
                 .padding()
                 
                 Spacer()
                 
-                ShareLink(
-                    item: renderedLabel(),
-                    preview: SharePreview("Shipping Label", image: renderedLabel())
-                ) {
-                    Label("Share Label", systemImage: "square.and.arrow.up")
-                        .frame(maxWidth: .infinity)
+                // Action Buttons
+                HStack(spacing: 16) {
+                    Button {
+                        exportAsPDF()
+                    } label: {
+                        Label("Export as PDF", systemImage: "doc.fill")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    
+                    Button {
+                        printLabel()
+                    } label: {
+                        Label("Print", systemImage: "printer.fill")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    
+                    ShareLink(
+                        item: renderedLabel(),
+                        preview: SharePreview("Shipping Label", image: renderedLabel())
+                    ) {
+                        Label("Share", systemImage: "square.and.arrow.up")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
                 }
-                .buttonStyle(.borderedProminent)
                 .padding()
             }
             .navigationTitle("Label Preview")
@@ -86,6 +110,94 @@ struct ShippingLabelPreview: View {
             return Image(nsImage: nsImage)
         } else {
             return Image(systemName: "exclamationmark.triangle")
+        }
+    }
+    
+    @MainActor
+    private func exportAsPDF() {
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "ShippingLabel.pdf"
+        panel.allowedContentTypes = [.pdf]
+        panel.canCreateDirectories = true
+        
+        panel.begin { response in
+            if response == .OK, let url = panel.url {
+                generatePDF(url: url)
+            }
+        }
+    }
+    
+    @MainActor
+    private func generatePDF(url: URL) {
+        // Create the renderer for the label
+        let renderer = ImageRenderer(
+            content: ShippingLabelView(
+                fromName: fromName,
+                fromAddress: fromAddress,
+                fromCity: fromCity,
+                fromState: fromState,
+                fromZip: fromZip,
+                toName: toName,
+                toAddress: toAddress,
+                toCity: toCity,
+                toState: toState,
+                toZip: toZip
+            )
+            .frame(width: 600, height: 400)
+        )
+        
+        renderer.scale = 3.0
+        
+        // Render to PDF
+        renderer.render { size, renderFunction in
+            var mediaBox = CGRect(origin: .zero, size: size)
+            
+            guard let consumer = CGDataConsumer(url: url as CFURL),
+                  let pdfContext = CGContext(consumer: consumer, mediaBox: &mediaBox, nil) else {
+                return
+            }
+            
+            pdfContext.beginPDFPage(nil)
+            renderFunction(pdfContext)
+            pdfContext.endPDFPage()
+            pdfContext.closePDF()
+        }
+    }
+    
+    @MainActor
+    private func printLabel() {
+        let renderer = ImageRenderer(
+            content: ShippingLabelView(
+                fromName: fromName,
+                fromAddress: fromAddress,
+                fromCity: fromCity,
+                fromState: fromState,
+                fromZip: fromZip,
+                toName: toName,
+                toAddress: toAddress,
+                toCity: toCity,
+                toState: toState,
+                toZip: toZip
+            )
+            .frame(width: 600, height: 400)
+        )
+        
+        renderer.scale = 3.0
+        
+        if let nsImage = renderer.nsImage {
+            let printInfo = NSPrintInfo.shared
+            printInfo.horizontalPagination = .fit
+            printInfo.verticalPagination = .fit
+            printInfo.isHorizontallyCentered = true
+            printInfo.isVerticallyCentered = true
+            
+            let imageView = NSImageView(frame: NSRect(x: 0, y: 0, width: 600, height: 400))
+            imageView.image = nsImage
+            imageView.imageScaling = .scaleProportionallyUpOrDown
+            
+            let printOperation = NSPrintOperation(view: imageView, printInfo: printInfo)
+            printOperation.showsPrintPanel = true
+            printOperation.run()
         }
     }
 }

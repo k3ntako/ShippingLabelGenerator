@@ -38,101 +38,100 @@ struct ContentView: View {
     
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 24) {
-                    // Header
-                    VStack(spacing: 8) {
-                        Image(systemName: "shippingbox.fill")
-                            .font(.system(size: 50))
-                            .foregroundStyle(.blue.gradient)
-                        
-                        Text("Shipping Label Generator")
-                            .font(.title)
-                            .fontWeight(.bold)
-                        
-                        Text("Create professional shipping labels in seconds")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    .padding(.top, 20)
+            VStack(spacing: 24) {
+                // Header
+                VStack(spacing: 8) {
+                    Image(systemName: "shippingbox.fill")
+                        .font(.system(size: 50))
+                        .foregroundStyle(.blue.gradient)
                     
-                    // From Section
-                    GroupBox {
-                        VStack(alignment: .leading, spacing: 16) {
-                            Label("Sender Information", systemImage: "person.fill")
-                                .font(.headline)
-                                .foregroundStyle(.blue)
-                            
-                            TextField("Name", text: $fromName)
-                                .textFieldStyle(.roundedBorder)
-                            
-                            TextField("Street Address", text: $fromAddress)
-                                .textFieldStyle(.roundedBorder)
-                            
-                            HStack(spacing: 12) {
-                                TextField("City", text: $fromCity)
-                                    .textFieldStyle(.roundedBorder)
-                                
-                                TextField("State", text: $fromState)
-                                    .textFieldStyle(.roundedBorder)
-                                    .frame(width: 80)
-                                
-                                TextField("ZIP", text: $fromZip)
-                                    .textFieldStyle(.roundedBorder)
-                                    .frame(width: 100)
-                            }
-                        }
-                        .padding(8)
-                    }
+                    Text("Shipping Label Generator")
+                        .font(.title)
+                        .fontWeight(.bold)
                     
-                    // To Section
-                    GroupBox {
-                        VStack(alignment: .leading, spacing: 16) {
-                            Label("Recipient Information", systemImage: "location.fill")
-                                .font(.headline)
-                                .foregroundStyle(.green)
-                            
-                            TextField("Name", text: $toName)
-                                .textFieldStyle(.roundedBorder)
-                            
-                            TextField("Street Address", text: $toAddress)
-                                .textFieldStyle(.roundedBorder)
-                            
-                            HStack(spacing: 12) {
-                                TextField("City", text: $toCity)
-                                    .textFieldStyle(.roundedBorder)
-                                
-                                TextField("State", text: $toState)
-                                    .textFieldStyle(.roundedBorder)
-                                    .frame(width: 80)
-                                
-                                TextField("ZIP", text: $toZip)
-                                    .textFieldStyle(.roundedBorder)
-                                    .frame(width: 100)
-                            }
-                        }
-                        .padding(8)
-                    }
-                    
-                    // Generate Button
-                    Button {
-                        showingPreview = true
-                    } label: {
-                        Label("Generate Shipping Label", systemImage: "doc.badge.plus")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(isFormValid ? Color.accentColor : Color.gray)
-                            .foregroundStyle(.white)
-                            .cornerRadius(10)
-                    }
-                    .disabled(!isFormValid)
-                    .buttonStyle(.plain)
-                    .padding(.top, 8)
+                    Text("Create professional shipping labels in seconds")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                 }
-                .padding()
+                .padding(.top, 20)
+                
+                // From Section
+                GroupBox {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Label("Sender Information", systemImage: "person.fill")
+                            .font(.headline)
+                            .foregroundStyle(.blue)
+                        
+                        TextField("Name", text: $fromName)
+                            .textFieldStyle(.roundedBorder)
+                        
+                        TextField("Street Address", text: $fromAddress)
+                            .textFieldStyle(.roundedBorder)
+                        
+                        HStack(spacing: 12) {
+                            TextField("City", text: $fromCity)
+                                .textFieldStyle(.roundedBorder)
+                            
+                            TextField("State", text: $fromState)
+                                .textFieldStyle(.roundedBorder)
+                                .frame(width: 80)
+                            
+                            TextField("ZIP", text: $fromZip)
+                                .textFieldStyle(.roundedBorder)
+                                .frame(width: 100)
+                        }
+                    }
+                    .padding(8)
+                }
+                
+                // To Section
+                GroupBox {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Label("Recipient Information", systemImage: "location.fill")
+                            .font(.headline)
+                            .foregroundStyle(.green)
+                        
+                        TextField("Name", text: $toName)
+                            .textFieldStyle(.roundedBorder)
+                        
+                        TextField("Street Address", text: $toAddress)
+                            .textFieldStyle(.roundedBorder)
+                        
+                        HStack(spacing: 12) {
+                            TextField("City", text: $toCity)
+                                .textFieldStyle(.roundedBorder)
+                            
+                            TextField("State", text: $toState)
+                                .textFieldStyle(.roundedBorder)
+                                .frame(width: 80)
+                            
+                            TextField("ZIP", text: $toZip)
+                                .textFieldStyle(.roundedBorder)
+                                .frame(width: 100)
+                        }
+                    }
+                    .padding(8)
+                }
+                
+                // Generate Button
+                Button {
+                    showingPreview = true
+                } label: {
+                    Label("Generate Shipping Label", systemImage: "doc.badge.plus")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(isFormValid ? Color.accentColor : Color.gray)
+                        .foregroundStyle(.white)
+                        .cornerRadius(10)
+                }
+                .disabled(!isFormValid)
+                .buttonStyle(.plain)
+                .padding(.top, 8)
             }
-            .frame(minWidth: 500, minHeight: 600)
+            .padding()
+            .frame(minWidth: 400, maxWidth: .infinity, minHeight: 650, maxHeight: .infinity)
+            .fixedSize(horizontal: false, vertical: false)
             .navigationTitle("Shipping Labels")
             .sheet(isPresented: $showingPreview) {
                 ShippingLabelPreview(
