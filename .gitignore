@@ -1,0 +1,19 @@
+## Xcode User Data
+xcuserdata/
+
+## Build artifacts
+build/
+DerivedData/
+
+## Swift Package Manager
+.build/
+.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
+.swiftpm/xcode/xcuserdata/
+
+## Dependencies
+# Only ignore Pods/ if you don't want to check in your dependencies
+# Pods/
+# Carthage/Build/
+
+## System Files
+.DS_Store
