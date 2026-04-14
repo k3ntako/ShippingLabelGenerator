@@ -105,36 +105,70 @@ struct ShippingLabelPreview: View {
     
     var body: some View {
         NavigationStack {
-            VStack(spacing: 20) {
-                // Preview
-                ShippingLabelView(
-                    fromName: fromName,
-                    fromAddress: fromAddress,
-                    fromCity: fromCity,
-                    fromState: fromState,
-                    fromZip: fromZip,
-                    toName: toName,
-                    toAddress: toAddress,
-                    toCity: toCity,
-                    toState: toState,
-                    toZip: toZip,
-                    showToLabel: showToLabel,
-                    showFromLabel: showFromLabel,
-                    toAddressFirst: toAddressFirst,
-                    centerToAddress: labelStyle.centerToAddress,
-                    showBorder: showBorder
-                )
-                .frame(width: labelSize.width, height: labelSize.height)
-                .padding()
-                .animation(.smooth(duration: 0.3), value: labelStyle)
-                .animation(.smooth(duration: 0.2), value: showToLabel)
-                .animation(.smooth(duration: 0.2), value: showFromLabel)
-                .animation(.smooth(duration: 0.2), value: toAddressFirst)
-                .animation(.smooth(duration: 0.2), value: showBorder)
+            HStack(spacing: 20) {
+                // Left side - Preview
+                VStack {
+                    ShippingLabelView(
+                        fromName: fromName,
+                        fromAddress: fromAddress,
+                        fromCity: fromCity,
+                        fromState: fromState,
+                        fromZip: fromZip,
+                        toName: toName,
+                        toAddress: toAddress,
+                        toCity: toCity,
+                        toState: toState,
+                        toZip: toZip,
+                        showToLabel: showToLabel,
+                        showFromLabel: showFromLabel,
+                        toAddressFirst: toAddressFirst,
+                        centerToAddress: labelStyle.centerToAddress,
+                        showBorder: showBorder
+                    )
+                    .frame(width: labelSize.width, height: labelSize.height)
+                    .frame(width: Self.labelHeight, height: Self.labelHeight) // Fixed size for both orientations
+                    .animation(.smooth(duration: 0.3), value: labelStyle)
+                    .animation(.smooth(duration: 0.2), value: showToLabel)
+                    .animation(.smooth(duration: 0.2), value: showFromLabel)
+                    .animation(.smooth(duration: 0.2), value: toAddressFirst)
+                    .animation(.smooth(duration: 0.2), value: showBorder)
+                    
+                    Spacer()
+                    
+                    // Action Buttons
+                    HStack(spacing: 16) {
+                        Button {
+                            exportAsPDF()
+                        } label: {
+                            Label("Export as PDF", systemImage: "doc.fill")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        
+                        Button {
+                            printLabel()
+                        } label: {
+                            Label("Print", systemImage: "printer.fill")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        
+                        ShareLink(
+                            item: renderedLabel(),
+                            preview: SharePreview("Shipping Label", image: renderedLabel())
+                        ) {
+                            Label("Share", systemImage: "square.and.arrow.up")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                    .padding()
+                }
+                .frame(width: Self.labelHeight + 40) // Fixed width for preview area
                 
-                // Controls - Side by side layout
-                HStack(alignment: .top, spacing: 20) {
-                    // Label Style Picker - Left side
+                // Right side - Controls
+                VStack(alignment: .leading, spacing: 20) {
+                    // Label Style Picker
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Label Style")
                             .font(.headline)
@@ -158,9 +192,10 @@ struct ShippingLabelPreview: View {
                         .pickerStyle(.inline)
                         .labelsHidden()
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
                     
-                    // Customization Options - Right side
+                    Divider()
+                    
+                    // Customization Options
                     VStack(alignment: .leading, spacing: 16) {
                         Text("Customize")
                             .font(.headline)
@@ -193,39 +228,10 @@ struct ShippingLabelPreview: View {
                                 .toggleStyle(.checkbox)
                         }
                     }
-                    .frame(width: 200, alignment: .leading)
-                }
-                .padding(.horizontal)
-                
-                Spacer()
-                
-                // Action Buttons
-                HStack(spacing: 16) {
-                    Button {
-                        exportAsPDF()
-                    } label: {
-                        Label("Export as PDF", systemImage: "doc.fill")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
                     
-                    Button {
-                        printLabel()
-                    } label: {
-                        Label("Print", systemImage: "printer.fill")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
-                    
-                    ShareLink(
-                        item: renderedLabel(),
-                        preview: SharePreview("Shipping Label", image: renderedLabel())
-                    ) {
-                        Label("Share", systemImage: "square.and.arrow.up")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
+                    Spacer()
                 }
+                .frame(width: 280)
                 .padding()
             }
             .navigationTitle("Label Preview")
