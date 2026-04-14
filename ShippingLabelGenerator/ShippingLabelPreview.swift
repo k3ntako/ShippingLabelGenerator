@@ -10,6 +10,10 @@ import PDFKit
 import UniformTypeIdentifiers
 
 struct ShippingLabelPreview: View {
+    // Label dimensions - centralized for consistency
+    private static let labelWidth: CGFloat = 400
+    private static let labelHeight: CGFloat = 500
+    
     let fromName: String
     let fromAddress: String
     let fromCity: String
@@ -41,7 +45,7 @@ struct ShippingLabelPreview: View {
                     toState: toState,
                     toZip: toZip
                 )
-                .frame(width: 600, height: 400)
+                .frame(width: Self.labelWidth, height: Self.labelHeight)
                 .padding()
                 
                 Spacer()
@@ -101,7 +105,7 @@ struct ShippingLabelPreview: View {
                 toState: toState,
                 toZip: toZip
             )
-            .frame(width: 600, height: 400)
+            .frame(width: Self.labelWidth, height: Self.labelHeight)
         )
         
         renderer.scale = 3.0
@@ -143,7 +147,7 @@ struct ShippingLabelPreview: View {
                 toState: toState,
                 toZip: toZip
             )
-            .frame(width: 600, height: 400)
+            .frame(width: Self.labelWidth, height: Self.labelHeight)
         )
         
         renderer.scale = 3.0
@@ -179,7 +183,7 @@ struct ShippingLabelPreview: View {
                 toState: toState,
                 toZip: toZip
             )
-            .frame(width: 600, height: 400)
+            .frame(width: Self.labelWidth, height: Self.labelHeight)
         )
         
         renderer.scale = 3.0
@@ -191,7 +195,7 @@ struct ShippingLabelPreview: View {
             printInfo.isHorizontallyCentered = true
             printInfo.isVerticallyCentered = true
             
-            let imageView = NSImageView(frame: NSRect(x: 0, y: 0, width: 600, height: 400))
+            let imageView = NSImageView(frame: NSRect(x: 0, y: 0, width: Self.labelWidth, height: Self.labelHeight))
             imageView.image = nsImage
             imageView.imageScaling = .scaleProportionallyUpOrDown
             

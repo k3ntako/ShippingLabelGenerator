@@ -22,7 +22,30 @@ struct ShippingLabelView: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // From Section
+            // To Section - larger and prominent at top
+            VStack(alignment: .leading, spacing: 8) {
+                Text("TO:")
+                    .font(.title2)
+                    .fontWeight(.bold)
+                
+                Text(toName)
+                    .font(.largeTitle)
+                    .fontWeight(.bold)
+                
+                Text(toAddress)
+                    .font(.title)
+                
+                Text("\(toCity), \(toState) \(toZip)")
+                    .font(.title)
+                    .fontWeight(.semibold)
+            }
+            .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            
+            Divider()
+                .padding(.vertical, 8)
+            
+            // From Section - smaller at bottom
             VStack(alignment: .leading, spacing: 4) {
                 Text("FROM:")
                     .font(.caption)
@@ -38,29 +61,6 @@ struct ShippingLabelView: View {
                 
                 Text("\(fromCity), \(fromState) \(fromZip)")
                     .font(.body)
-            }
-            .padding()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.gray.opacity(0.1))
-            
-            Divider()
-            
-            // To Section
-            VStack(alignment: .leading, spacing: 8) {
-                Text("TO:")
-                    .font(.title3)
-                    .fontWeight(.bold)
-                
-                Text(toName)
-                    .font(.title2)
-                    .fontWeight(.semibold)
-                
-                Text(toAddress)
-                    .font(.title3)
-                
-                Text("\(toCity), \(toState) \(toZip)")
-                    .font(.title3)
-                    .fontWeight(.medium)
             }
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -85,6 +85,6 @@ struct ShippingLabelView: View {
         toState: "NY",
         toZip: "10001"
     )
-    .frame(width: 600, height: 400)
+    .frame(width: 400, height: 500)
     .padding()
 }
