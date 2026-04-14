@@ -24,7 +24,7 @@ struct ShippingLabelView: View {
     var showFromLabel: Bool = true
     var toAddressFirst: Bool = true
     var centerToAddress: Bool = false
-    var showBorder: Bool = false
+    var showBorder: Bool = true
     
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -43,7 +43,7 @@ struct ShippingLabelView: View {
             Spacer()
         }
         .background(Color.white)
-        .border(Color.black, width: showBorder ? 2 : 0)
+        .border(Color.black, width: showBorder ? AppConstants.Border.width : 0)
     }
     
     private var toSection: some View {

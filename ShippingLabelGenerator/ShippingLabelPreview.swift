@@ -11,8 +11,8 @@ import UniformTypeIdentifiers
 
 struct ShippingLabelPreview: View {
     // Label dimensions - centralized for consistency
-    private static let labelWidth: CGFloat = 400
-    private static let labelHeight: CGFloat = 500
+    private static let labelWidth = AppConstants.Label.width
+    private static let labelHeight = AppConstants.Label.height
     
     let fromName: String
     let fromAddress: String
@@ -105,7 +105,7 @@ struct ShippingLabelPreview: View {
     
     var body: some View {
         NavigationStack {
-            HStack(spacing: 20) {
+            HStack(spacing: AppConstants.Spacing.large) {
                 // Left side - Preview
                 VStack {
                     ShippingLabelView(
@@ -126,17 +126,24 @@ struct ShippingLabelPreview: View {
                         showBorder: showBorder
                     )
                     .frame(width: labelSize.width, height: labelSize.height)
+                    .shadow(
+                        color: .black.opacity(AppConstants.Preview.shadowOpacity),
+                        radius: AppConstants.Preview.shadowRadius,
+                        x: AppConstants.Preview.shadowOffset.x,
+                        y: AppConstants.Preview.shadowOffset.y
+                    )
                     .frame(width: Self.labelHeight, height: Self.labelHeight) // Fixed size for both orientations
-                    .animation(.smooth(duration: 0.3), value: labelStyle)
-                    .animation(.smooth(duration: 0.2), value: showToLabel)
-                    .animation(.smooth(duration: 0.2), value: showFromLabel)
-                    .animation(.smooth(duration: 0.2), value: toAddressFirst)
-                    .animation(.smooth(duration: 0.2), value: showBorder)
+                    .padding(.top, AppConstants.Preview.topPadding)
+                    .animation(.smooth(duration: AppConstants.Animation.styleDuration), value: labelStyle)
+                    .animation(.smooth(duration: AppConstants.Animation.propertyDuration), value: showToLabel)
+                    .animation(.smooth(duration: AppConstants.Animation.propertyDuration), value: showFromLabel)
+                    .animation(.smooth(duration: AppConstants.Animation.propertyDuration), value: toAddressFirst)
+                    .animation(.smooth(duration: AppConstants.Animation.propertyDuration), value: showBorder)
                     
                     Spacer()
                     
                     // Action Buttons
-                    HStack(spacing: 16) {
+                    HStack(spacing: AppConstants.Spacing.medium) {
                         Button {
                             exportAsPDF()
                         } label: {
@@ -164,10 +171,10 @@ struct ShippingLabelPreview: View {
                     }
                     .padding()
                 }
-                .frame(width: Self.labelHeight + 40) // Fixed width for preview area
+                .frame(width: AppConstants.Preview.previewAreaWidth) // Fixed width for preview area
                 
                 // Right side - Controls
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: AppConstants.Spacing.large) {
                     // Label Style Picker
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Label Style")
@@ -231,7 +238,7 @@ struct ShippingLabelPreview: View {
                     
                     Spacer()
                 }
-                .frame(width: 280)
+                .frame(width: AppConstants.Preview.sidebarWidth)
                 .padding()
             }
             .navigationTitle("Label Preview")
