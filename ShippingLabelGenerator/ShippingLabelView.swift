@@ -20,13 +20,18 @@ struct ShippingLabelView: View {
     let toState: String
     let toZip: String
     
+    var showToLabel: Bool = true
+    var showFromLabel: Bool = true
+    
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // To Section - larger and prominent at top
             VStack(alignment: .leading, spacing: 8) {
-                Text("TO:")
-                    .font(.title2)
-                    .fontWeight(.bold)
+                if showToLabel {
+                    Text("TO:")
+                        .font(.title2)
+                        .fontWeight(.bold)
+                }
                 
                 Text(toName)
                     .font(.largeTitle)
@@ -47,10 +52,12 @@ struct ShippingLabelView: View {
             
             // From Section - smaller at bottom
             VStack(alignment: .leading, spacing: 4) {
-                Text("FROM:")
-                    .font(.caption)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(.secondary)
+                if showFromLabel {
+                    Text("FROM:")
+                        .font(.caption)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(.secondary)
+                }
                 
                 Text(fromName)
                     .font(.body)

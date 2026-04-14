@@ -28,6 +28,8 @@ struct ShippingLabelPreview: View {
     
     @Environment(\.dismiss) private var dismiss
     @State private var showingSavePanel = false
+    @State private var showToLabel = true
+    @State private var showFromLabel = true
     
     var body: some View {
         NavigationStack {
@@ -43,10 +45,22 @@ struct ShippingLabelPreview: View {
                     toAddress: toAddress,
                     toCity: toCity,
                     toState: toState,
-                    toZip: toZip
+                    toZip: toZip,
+                    showToLabel: showToLabel,
+                    showFromLabel: showFromLabel
                 )
                 .frame(width: Self.labelWidth, height: Self.labelHeight)
                 .padding()
+                
+                // Label Options
+                HStack(spacing: 20) {
+                    Toggle("Show \"To\"", isOn: $showToLabel)
+                        .toggleStyle(.checkbox)
+                    
+                    Toggle("Show \"From\"", isOn: $showFromLabel)
+                        .toggleStyle(.checkbox)
+                }
+                .padding(.horizontal)
                 
                 Spacer()
                 
@@ -103,7 +117,9 @@ struct ShippingLabelPreview: View {
                 toAddress: toAddress,
                 toCity: toCity,
                 toState: toState,
-                toZip: toZip
+                toZip: toZip,
+                showToLabel: showToLabel,
+                showFromLabel: showFromLabel
             )
             .frame(width: Self.labelWidth, height: Self.labelHeight)
         )
@@ -145,7 +161,9 @@ struct ShippingLabelPreview: View {
                 toAddress: toAddress,
                 toCity: toCity,
                 toState: toState,
-                toZip: toZip
+                toZip: toZip,
+                showToLabel: showToLabel,
+                showFromLabel: showFromLabel
             )
             .frame(width: Self.labelWidth, height: Self.labelHeight)
         )
@@ -181,7 +199,9 @@ struct ShippingLabelPreview: View {
                 toAddress: toAddress,
                 toCity: toCity,
                 toState: toState,
-                toZip: toZip
+                toZip: toZip,
+                showToLabel: showToLabel,
+                showFromLabel: showFromLabel
             )
             .frame(width: Self.labelWidth, height: Self.labelHeight)
         )
