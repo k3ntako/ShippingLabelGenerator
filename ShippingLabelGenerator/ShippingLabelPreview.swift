@@ -28,8 +28,80 @@ struct ShippingLabelPreview: View {
     
     @Environment(\.dismiss) private var dismiss
     @State private var showingSavePanel = false
+    @State private var labelStyle: LabelStyle = .vertical
     @State private var showToLabel = true
     @State private var showFromLabel = true
+    @State private var toAddressFirst = true
+    @State private var showBorder = false
+    
+    enum LabelStyle: String, CaseIterable, Identifiable {
+        case vertical = "Vertical"
+        case horizontalLeft = "Horizontal - Left Aligned"
+        case horizontalCentered = "Horizontal - Centered"
+        
+        var id: String { rawValue }
+        
+        var icon: String {
+            switch self {
+            case .vertical:
+                return "rectangle.portrait"
+            case .horizontalLeft, .horizontalCentered:
+                return "rectangle"
+            }
+        }
+        
+        var description: String {
+            switch self {
+            case .vertical:
+                return "Standard shipping label"
+            case .horizontalLeft:
+                return "Traditional layout"
+            case .horizontalCentered:
+                return "Centered with return on top"
+            }
+        }
+        
+        var showToLabel: Bool {
+            switch self {
+            case .vertical, .horizontalLeft:
+                return true
+            case .horizontalCentered:
+                return false
+            }
+        }
+        
+        var showFromLabel: Bool {
+            switch self {
+            case .vertical, .horizontalLeft:
+                return true
+            case .horizontalCentered:
+                return false
+            }
+        }
+        
+        var toAddressFirst: Bool {
+            switch self {
+            case .vertical, .horizontalLeft:
+                return true
+            case .horizontalCentered:
+                return false
+            }
+        }
+        
+        var centerToAddress: Bool {
+            self == .horizontalCentered
+        }
+        
+        var isHorizontal: Bool {
+            self == .horizontalLeft || self == .horizontalCentered
+        }
+    }
+    
+    private var labelSize: (width: CGFloat, height: CGFloat) {
+        labelStyle.isHorizontal
+            ? (Self.labelHeight, Self.labelWidth)
+            : (Self.labelWidth, Self.labelHeight)
+    }
     
     var body: some View {
         NavigationStack {
@@ -47,18 +119,81 @@ struct ShippingLabelPreview: View {
                     toState: toState,
                     toZip: toZip,
                     showToLabel: showToLabel,
-                    showFromLabel: showFromLabel
+                    showFromLabel: showFromLabel,
+                    toAddressFirst: toAddressFirst,
+                    centerToAddress: labelStyle.centerToAddress,
+                    showBorder: showBorder
                 )
-                .frame(width: Self.labelWidth, height: Self.labelHeight)
+                .frame(width: labelSize.width, height: labelSize.height)
                 .padding()
+                .animation(.smooth(duration: 0.3), value: labelStyle)
+                .animation(.smooth(duration: 0.2), value: showToLabel)
+                .animation(.smooth(duration: 0.2), value: showFromLabel)
+                .animation(.smooth(duration: 0.2), value: toAddressFirst)
+                .animation(.smooth(duration: 0.2), value: showBorder)
                 
-                // Label Options
-                HStack(spacing: 20) {
-                    Toggle("Show \"To\"", isOn: $showToLabel)
-                        .toggleStyle(.checkbox)
+                // Controls - Side by side layout
+                HStack(alignment: .top, spacing: 20) {
+                    // Label Style Picker - Left side
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Label Style")
+                            .font(.headline)
+                            .foregroundStyle(.secondary)
+                        
+                        Picker("Label Style", selection: $labelStyle) {
+                            ForEach(LabelStyle.allCases) { style in
+                                HStack {
+                                    Image(systemName: style.icon)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(style.rawValue)
+                                            .font(.body)
+                                        Text(style.description)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                                .tag(style)
+                            }
+                        }
+                        .pickerStyle(.inline)
+                        .labelsHidden()
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     
-                    Toggle("Show \"From\"", isOn: $showFromLabel)
-                        .toggleStyle(.checkbox)
+                    // Customization Options - Right side
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text("Customize")
+                            .font(.headline)
+                            .foregroundStyle(.secondary)
+                        
+                        VStack(alignment: .leading, spacing: 12) {
+                            // Address Order Dropdown
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Address Order")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                
+                                Picker("Address Order", selection: $toAddressFirst) {
+                                    Text("TO on Top").tag(true)
+                                    Text("FROM on Top").tag(false)
+                                }
+                                .pickerStyle(.menu)
+                                .labelsHidden()
+                            }
+                            
+                            Divider()
+                            
+                            Toggle("Show To label", isOn: $showToLabel)
+                                .toggleStyle(.checkbox)
+                            
+                            Toggle("Show From label", isOn: $showFromLabel)
+                                .toggleStyle(.checkbox)
+                            
+                            Toggle("Show Border", isOn: $showBorder)
+                                .toggleStyle(.checkbox)
+                        }
+                    }
+                    .frame(width: 200, alignment: .leading)
                 }
                 .padding(.horizontal)
                 
@@ -101,6 +236,12 @@ struct ShippingLabelPreview: View {
                     }
                 }
             }
+            .onChange(of: labelStyle) { _, newStyle in
+                // Sync the toggles when preset changes
+                showToLabel = newStyle.showToLabel
+                showFromLabel = newStyle.showFromLabel
+                toAddressFirst = newStyle.toAddressFirst
+            }
         }
     }
     
@@ -119,9 +260,12 @@ struct ShippingLabelPreview: View {
                 toState: toState,
                 toZip: toZip,
                 showToLabel: showToLabel,
-                showFromLabel: showFromLabel
+                showFromLabel: showFromLabel,
+                toAddressFirst: toAddressFirst,
+                centerToAddress: labelStyle.centerToAddress,
+                showBorder: showBorder
             )
-            .frame(width: Self.labelWidth, height: Self.labelHeight)
+            .frame(width: labelSize.width, height: labelSize.height)
         )
         
         renderer.scale = 3.0
@@ -163,9 +307,12 @@ struct ShippingLabelPreview: View {
                 toState: toState,
                 toZip: toZip,
                 showToLabel: showToLabel,
-                showFromLabel: showFromLabel
+                showFromLabel: showFromLabel,
+                toAddressFirst: toAddressFirst,
+                centerToAddress: labelStyle.centerToAddress,
+                showBorder: showBorder
             )
-            .frame(width: Self.labelWidth, height: Self.labelHeight)
+            .frame(width: labelSize.width, height: labelSize.height)
         )
         
         renderer.scale = 3.0
@@ -201,9 +348,12 @@ struct ShippingLabelPreview: View {
                 toState: toState,
                 toZip: toZip,
                 showToLabel: showToLabel,
-                showFromLabel: showFromLabel
+                showFromLabel: showFromLabel,
+                toAddressFirst: toAddressFirst,
+                centerToAddress: labelStyle.centerToAddress,
+                showBorder: showBorder
             )
-            .frame(width: Self.labelWidth, height: Self.labelHeight)
+            .frame(width: labelSize.width, height: labelSize.height)
         )
         
         renderer.scale = 3.0
@@ -215,7 +365,10 @@ struct ShippingLabelPreview: View {
             printInfo.isHorizontallyCentered = true
             printInfo.isVerticallyCentered = true
             
-            let imageView = NSImageView(frame: NSRect(x: 0, y: 0, width: Self.labelWidth, height: Self.labelHeight))
+            // Set paper orientation based on label style
+            printInfo.orientation = labelStyle.isHorizontal ? .landscape : .portrait
+            
+            let imageView = NSImageView(frame: NSRect(x: 0, y: 0, width: labelSize.width, height: labelSize.height))
             imageView.image = nsImage
             imageView.imageScaling = .scaleProportionallyUpOrDown
             

@@ -13,9 +13,6 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		0A0A44872F8CFBC400B24CFD /* ShippingLabelGenerator */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				0AC5FD5C2F8DB34700DD573C /* Exceptions for "ShippingLabelGenerator" folder in "ShippingLabelGenerator" target */,
-			);
 			path = ShippingLabelGenerator;
 			sourceTree = "<group>";
 		};
