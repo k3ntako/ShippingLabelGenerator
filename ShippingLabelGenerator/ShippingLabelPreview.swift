@@ -28,17 +28,18 @@ struct ShippingLabelPreview: View {
     
     @Environment(\.dismiss) private var dismiss
     @State private var showingSavePanel = false
-    @State private var labelStyle: LabelStyle = .vertical
-    @State private var showToLabel = true
-    @State private var showFromLabel = true
-    @State private var toAddressFirst = true
+    @State private var labelStyle: LabelStyle = .horizontalCentered
+    @State private var showToLabel = false
+    @State private var showFromLabel = false
+    @State private var toAddressFirst = false
+    @State private var showDivider = false
     @State private var showBorder = false
     
     enum LabelStyle: String, CaseIterable, Identifiable {
-        case vertical = "Vertical"
-        case horizontalLeft = "Horizontal - Left Aligned"
         case horizontalCentered = "Horizontal - Centered"
-        
+        case horizontalLeft = "Horizontal - Left Aligned"
+        case vertical = "Vertical"
+
         var id: String { rawValue }
         
         var icon: String {
@@ -123,7 +124,8 @@ struct ShippingLabelPreview: View {
                         showFromLabel: showFromLabel,
                         toAddressFirst: toAddressFirst,
                         centerToAddress: labelStyle.centerToAddress,
-                        showBorder: showBorder
+                        showBorder: showBorder,
+                        showDivider: showDivider
                     )
                     .frame(width: labelSize.width, height: labelSize.height)
                     .shadow(
@@ -139,6 +141,7 @@ struct ShippingLabelPreview: View {
                     .animation(.smooth(duration: AppConstants.Animation.propertyDuration), value: showFromLabel)
                     .animation(.smooth(duration: AppConstants.Animation.propertyDuration), value: toAddressFirst)
                     .animation(.smooth(duration: AppConstants.Animation.propertyDuration), value: showBorder)
+                    .animation(.smooth(duration: AppConstants.Animation.propertyDuration), value: showDivider)
                     
                     Spacer()
                     
@@ -183,17 +186,14 @@ struct ShippingLabelPreview: View {
                         
                         Picker("Label Style", selection: $labelStyle) {
                             ForEach(LabelStyle.allCases) { style in
-                                HStack {
+                                HStack(alignment: .center, spacing: 8) {
                                     Image(systemName: style.icon)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(style.rawValue)
-                                            .font(.body)
-                                        Text(style.description)
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    }
+                                        .frame(width: 20, alignment: .center)
+                                    Text(style.rawValue)
+                                        .font(.body)
                                 }
                                 .tag(style)
+                                .padding(.bottom, 4)
                             }
                         }
                         .pickerStyle(.inline)
@@ -216,8 +216,8 @@ struct ShippingLabelPreview: View {
                                     .foregroundStyle(.secondary)
                                 
                                 Picker("Address Order", selection: $toAddressFirst) {
-                                    Text("TO on Top").tag(true)
-                                    Text("FROM on Top").tag(false)
+                                    Text("\"To\" on Top").tag(true)
+                                    Text("\"From\" on Top").tag(false)
                                 }
                                 .pickerStyle(.menu)
                                 .labelsHidden()
@@ -225,13 +225,16 @@ struct ShippingLabelPreview: View {
                             
                             Divider()
                             
-                            Toggle("Show To label", isOn: $showToLabel)
+                            Toggle("Show \"To\" label", isOn: $showToLabel)
                                 .toggleStyle(.checkbox)
                             
-                            Toggle("Show From label", isOn: $showFromLabel)
+                            Toggle("Show \"From\" label", isOn: $showFromLabel)
                                 .toggleStyle(.checkbox)
                             
-                            Toggle("Show Border", isOn: $showBorder)
+                            Toggle("Show divider", isOn: $showDivider)
+                                .toggleStyle(.checkbox)
+                            
+                            Toggle("Show border", isOn: $showBorder)
                                 .toggleStyle(.checkbox)
                         }
                     }
@@ -276,7 +279,8 @@ struct ShippingLabelPreview: View {
                 showFromLabel: showFromLabel,
                 toAddressFirst: toAddressFirst,
                 centerToAddress: labelStyle.centerToAddress,
-                showBorder: showBorder
+                showBorder: showBorder,
+                showDivider: showDivider
             )
             .frame(width: labelSize.width, height: labelSize.height)
         )
@@ -323,7 +327,8 @@ struct ShippingLabelPreview: View {
                 showFromLabel: showFromLabel,
                 toAddressFirst: toAddressFirst,
                 centerToAddress: labelStyle.centerToAddress,
-                showBorder: showBorder
+                showBorder: showBorder,
+                showDivider: showDivider
             )
             .frame(width: labelSize.width, height: labelSize.height)
         )
@@ -364,7 +369,8 @@ struct ShippingLabelPreview: View {
                 showFromLabel: showFromLabel,
                 toAddressFirst: toAddressFirst,
                 centerToAddress: labelStyle.centerToAddress,
-                showBorder: showBorder
+                showBorder: showBorder,
+                showDivider: showDivider
             )
             .frame(width: labelSize.width, height: labelSize.height)
         )

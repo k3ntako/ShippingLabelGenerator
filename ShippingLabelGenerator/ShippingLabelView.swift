@@ -25,18 +25,23 @@ struct ShippingLabelView: View {
     var toAddressFirst: Bool = true
     var centerToAddress: Bool = false
     var showBorder: Bool = true
+    var showDivider: Bool = true
     
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if toAddressFirst {
                 toSection
-                Divider()
-                    .padding(.vertical, 8)
+                if showDivider {
+                    Divider()
+                        .padding(.vertical, 8)
+                }
                 fromSection
             } else {
                 fromSection
-                Divider()
-                    .padding(.vertical, 8)
+                if showDivider {
+                    Divider()
+                        .padding(.vertical, 8)
+                }
                 toSection
             }
             

@@ -54,7 +54,7 @@ struct ContentView: View {
                         .font(.title)
                         .fontWeight(.bold)
                     
-                    Text("Create professional shipping labels in seconds")
+                    Text("Create shipping labels from your contacts in seconds")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
