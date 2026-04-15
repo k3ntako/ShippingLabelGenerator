@@ -9,6 +9,14 @@ import SwiftUI
 import PDFKit
 import UniformTypeIdentifiers
 
+#if canImport(AppKit)
+import AppKit
+#endif
+
+#if canImport(UIKit)
+import UIKit
+#endif
+
 struct ShippingLabelPreview: View {
     // Label dimensions - centralized for consistency
     private static let labelWidth = AppConstants.Label.width
@@ -27,13 +35,14 @@ struct ShippingLabelPreview: View {
     let toZip: String
     
     @Environment(\.dismiss) private var dismiss
-    @State private var showingSavePanel = false
     @State private var labelStyle: LabelStyle = .horizontalCentered
     @State private var showToLabel = false
     @State private var showFromLabel = false
     @State private var toAddressFirst = false
     @State private var showDivider = false
     @State private var showBorder = false
+    @State private var pdfData: Data?
+    @State private var showShareSheet = false
     
     enum LabelStyle: String, CaseIterable, Identifiable {
         case horizontalCentered = "Horizontal - Centered"
@@ -105,6 +114,16 @@ struct ShippingLabelPreview: View {
     }
     
     var body: some View {
+        #if os(macOS)
+        macOSBody
+        #else
+        iOSBody
+        #endif
+    }
+    
+    // MARK: - macOS Layout
+    @ViewBuilder
+    private var macOSBody: some View {
         NavigationStack {
             HStack(spacing: AppConstants.Spacing.large) {
                 // Left side - Preview
@@ -201,41 +220,49 @@ struct ShippingLabelPreview: View {
                     }
                     
                     Divider()
-                    
+
+                    // Address Order
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Address Order")
+                            .font(.headline)
+                            .foregroundStyle(.secondary)
+
+                        Picker("Address Order", selection: $toAddressFirst) {
+                            Text("\"To\" on Top").tag(true)
+                            Text("\"From\" on Top").tag(false)
+                        }
+                        .pickerStyle(.menu)
+                        .labelsHidden()
+                    }
+
+                    Divider()
+
                     // Customization Options
                     VStack(alignment: .leading, spacing: 16) {
                         Text("Customize")
                             .font(.headline)
                             .foregroundStyle(.secondary)
-                        
+
                         VStack(alignment: .leading, spacing: 12) {
-                            // Address Order Dropdown
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("Address Order")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                
-                                Picker("Address Order", selection: $toAddressFirst) {
-                                    Text("\"To\" on Top").tag(true)
-                                    Text("\"From\" on Top").tag(false)
-                                }
-                                .pickerStyle(.menu)
-                                .labelsHidden()
-                            }
-                            
-                            Divider()
-                            
                             Toggle("Show \"To\" label", isOn: $showToLabel)
+                                #if os(macOS)
                                 .toggleStyle(.checkbox)
-                            
+                                #endif
+
                             Toggle("Show \"From\" label", isOn: $showFromLabel)
+                                #if os(macOS)
                                 .toggleStyle(.checkbox)
-                            
+                                #endif
+
                             Toggle("Show divider", isOn: $showDivider)
+                                #if os(macOS)
                                 .toggleStyle(.checkbox)
-                            
+                                #endif
+
                             Toggle("Show border", isOn: $showBorder)
+                                #if os(macOS)
                                 .toggleStyle(.checkbox)
+                                #endif
                         }
                     }
                     
@@ -257,6 +284,280 @@ struct ShippingLabelPreview: View {
                 showToLabel = newStyle.showToLabel
                 showFromLabel = newStyle.showFromLabel
                 toAddressFirst = newStyle.toAddressFirst
+            }
+        }
+    }
+    
+    // MARK: - iOS Layout
+    @ViewBuilder
+    private var iOSBody: some View {
+        NavigationStack {
+            GeometryReader { geometry in
+                #if os(iOS)
+                let isPad = UIDevice.current.userInterfaceIdiom == .pad
+                #else
+                let isPad = false
+                #endif
+                let isLandscape = geometry.size.width > geometry.size.height
+                
+                if isPad && isLandscape {
+                    // iPad landscape - use side-by-side layout like macOS
+                    HStack(spacing: 20) {
+                        // Preview
+                        ScrollView {
+                            VStack {
+                                labelPreview(in: geometry)
+                                actionButtons
+                            }
+                            .padding()
+                        }
+                        .frame(maxWidth: .infinity)
+                        
+                        // Controls
+                        ScrollView {
+                            customizationControls
+                                .padding()
+                        }
+                        .frame(width: 320)
+                    }
+                } else {
+                    // iPhone or iPad portrait - vertical scrollable layout
+                    ScrollView {
+                        VStack(spacing: 24) {
+                            // Centered preview
+                            labelPreview(in: geometry)
+                                .frame(maxWidth: .infinity)
+                                .padding(.top)
+                            
+                            // Customization controls
+                            customizationControls
+                                .padding(.horizontal)
+                            
+                            // Action buttons at bottom
+                            actionButtons
+                                .padding(.horizontal)
+                                .padding(.bottom, 20)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+            }
+            .navigationTitle("Label Preview")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") {
+                        dismiss()
+                    }
+                }
+                
+                #if !os(macOS)
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        Button {
+                            exportAsPDF()
+                        } label: {
+                            Label("Export PDF", systemImage: "doc.fill")
+                        }
+                        
+                        Button {
+                            printLabel()
+                        } label: {
+                            Label("Print", systemImage: "printer.fill")
+                        }
+                        
+                        ShareLink(
+                            item: renderedLabel(),
+                            preview: SharePreview("Shipping Label", image: renderedLabel())
+                        ) {
+                            Label("Share Image", systemImage: "square.and.arrow.up")
+                        }
+                    } label: {
+                        Label("Actions", systemImage: "ellipsis.circle")
+                    }
+                }
+                #endif
+            }
+            .onChange(of: labelStyle) { _, newStyle in
+                showToLabel = newStyle.showToLabel
+                showFromLabel = newStyle.showFromLabel
+                toAddressFirst = newStyle.toAddressFirst
+            }
+        }
+    }
+    
+    // MARK: - iOS Components
+    @ViewBuilder
+    private func labelPreview(in geometry: GeometryProxy) -> some View {
+        let availableWidth = geometry.size.width - 40 // Account for padding
+        let availableHeight = geometry.size.height * 0.4 // Use up to 40% of screen height
+        
+        // Calculate scale to fit within available space
+        let widthScale = availableWidth / labelSize.width
+        let heightScale = availableHeight / labelSize.height
+        let scale = max(0.01, min(widthScale, heightScale, 1.0)) // Don't scale up, clamp to positive
+        
+        ShippingLabelView(
+            fromName: fromName,
+            fromAddress: fromAddress,
+            fromCity: fromCity,
+            fromState: fromState,
+            fromZip: fromZip,
+            toName: toName,
+            toAddress: toAddress,
+            toCity: toCity,
+            toState: toState,
+            toZip: toZip,
+            showToLabel: showToLabel,
+            showFromLabel: showFromLabel,
+            toAddressFirst: toAddressFirst,
+            centerToAddress: labelStyle.centerToAddress,
+            showBorder: showBorder,
+            showDivider: showDivider
+        )
+        .frame(width: labelSize.width, height: labelSize.height)
+        .scaleEffect(scale)
+        .frame(width: labelSize.width * scale, height: labelSize.height * scale)
+        .shadow(
+            color: .black.opacity(AppConstants.Preview.shadowOpacity),
+            radius: AppConstants.Preview.shadowRadius * scale,
+            x: AppConstants.Preview.shadowOffset.x,
+            y: AppConstants.Preview.shadowOffset.y
+        )
+        .animation(.smooth(duration: AppConstants.Animation.styleDuration), value: labelStyle)
+        .animation(.smooth(duration: AppConstants.Animation.propertyDuration), value: showToLabel)
+        .animation(.smooth(duration: AppConstants.Animation.propertyDuration), value: showFromLabel)
+        .animation(.smooth(duration: AppConstants.Animation.propertyDuration), value: toAddressFirst)
+        .animation(.smooth(duration: AppConstants.Animation.propertyDuration), value: showBorder)
+        .animation(.smooth(duration: AppConstants.Animation.propertyDuration), value: showDivider)
+    }
+    
+    private var actionButtons: some View {
+        VStack(spacing: 12) {
+            Button {
+                exportAsPDF()
+            } label: {
+                Label("Export as PDF", systemImage: "doc.fill")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            
+            HStack(spacing: 12) {
+                Button {
+                    printLabel()
+                } label: {
+                    Label("Print", systemImage: "printer.fill")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                
+                ShareLink(
+                    item: renderedLabel(),
+                    preview: SharePreview("Shipping Label", image: renderedLabel())
+                ) {
+                    Label("Share", systemImage: "square.and.arrow.up")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+            }
+        }
+    }
+    
+    private var customizationControls: some View {
+        VStack(spacing: 20) {
+            // Label Style
+            GroupBox {
+                #if os(iOS)
+                VStack(spacing: 0) {
+                    ForEach(Array(LabelStyle.allCases.enumerated()), id: \.element.id) { index, style in
+                        if index > 0 {
+                            Divider()
+                        }
+                        Button {
+                            labelStyle = style
+                        } label: {
+                            HStack {
+                                Text(style.rawValue)
+                                    .fontWeight(labelStyle == style ? .semibold : .regular)
+                                    .foregroundStyle(labelStyle == style ? Color.accentColor : Color.primary)
+                                Spacer()
+                                if labelStyle == style {
+                                    Image(systemName: "checkmark")
+                                        .foregroundStyle(Color.accentColor)
+                                        .fontWeight(.semibold)
+                                }
+                            }
+                            .padding(.vertical, 8)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                #else
+                Picker("Label Style", selection: $labelStyle) {
+                    ForEach(LabelStyle.allCases) { style in
+                        Text(style.rawValue).tag(style)
+                    }
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+                #endif
+            } label: {
+                Label("Label Style", systemImage: "rectangle.on.rectangle")
+            }
+
+            // Placement
+            GroupBox {
+                #if os(iOS)
+                VStack(spacing: 0) {
+                    ForEach([(true, "\"To\" on Top"), (false, "\"From\" on Top")], id: \.0) { value, label in
+                        Button {
+                            toAddressFirst = value
+                        } label: {
+                            HStack {
+                                Text(label)
+                                    .fontWeight(toAddressFirst == value ? .semibold : .regular)
+                                    .foregroundStyle(toAddressFirst == value ? Color.accentColor : Color.primary)
+                                Spacer()
+                                if toAddressFirst == value {
+                                    Image(systemName: "checkmark")
+                                        .foregroundStyle(Color.accentColor)
+                                        .fontWeight(.semibold)
+                                }
+                            }
+                            .padding(.vertical, 8)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        if value == true {
+                            Divider()
+                        }
+                    }
+                }
+                #else
+                Picker("Address Order", selection: $toAddressFirst) {
+                    Text("\"To\" on Top").tag(true)
+                    Text("\"From\" on Top").tag(false)
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+                #endif
+            } label: {
+                Label("Address Order", systemImage: "arrow.up.arrow.down")
+            }
+
+            // Customization
+            GroupBox {
+                VStack(alignment: .leading, spacing: 12) {
+                    Toggle("Show \"To\" label", isOn: $showToLabel)
+                    Toggle("Show \"From\" label", isOn: $showFromLabel)
+                    Toggle("Show divider", isOn: $showDivider)
+                    Toggle("Show border", isOn: $showBorder)
+                }
+            } label: {
+                Label("Customize", systemImage: "slider.horizontal.3")
             }
         }
     }
@@ -287,15 +588,22 @@ struct ShippingLabelPreview: View {
         
         renderer.scale = 3.0
         
+        #if canImport(AppKit)
         if let nsImage = renderer.nsImage {
             return Image(nsImage: nsImage)
-        } else {
-            return Image(systemName: "exclamationmark.triangle")
         }
+        #elseif canImport(UIKit)
+        if let uiImage = renderer.uiImage {
+            return Image(uiImage: uiImage)
+        }
+        #endif
+        
+        return Image(systemName: "exclamationmark.triangle")
     }
     
     @MainActor
     private func exportAsPDF() {
+        #if os(macOS)
         let panel = NSSavePanel()
         panel.nameFieldStringValue = "ShippingLabel.pdf"
         panel.allowedContentTypes = [.pdf]
@@ -306,6 +614,13 @@ struct ShippingLabelPreview: View {
                 generatePDF(url: url)
             }
         }
+        #else
+        // On iOS, generate PDF and share it
+        let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("ShippingLabel.pdf")
+        generatePDF(url: tempURL)
+        pdfData = try? Data(contentsOf: tempURL)
+        showShareSheet = true
+        #endif
     }
     
     @MainActor
@@ -377,6 +692,7 @@ struct ShippingLabelPreview: View {
         
         renderer.scale = 3.0
         
+        #if os(macOS)
         if let nsImage = renderer.nsImage {
             let printInfo = NSPrintInfo.shared
             printInfo.horizontalPagination = .fit
@@ -395,6 +711,19 @@ struct ShippingLabelPreview: View {
             printOperation.showsPrintPanel = true
             printOperation.run()
         }
+        #else
+        if let uiImage = renderer.uiImage {
+            let printController = UIPrintInteractionController.shared
+            let printInfo = UIPrintInfo(dictionary: nil)
+            printInfo.jobName = "Shipping Label"
+            printInfo.outputType = .general
+            printInfo.orientation = labelStyle.isHorizontal ? .landscape : .portrait
+            
+            printController.printInfo = printInfo
+            printController.printingItem = uiImage
+            printController.present(animated: true)
+        }
+        #endif
     }
 }
 

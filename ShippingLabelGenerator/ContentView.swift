@@ -43,138 +43,36 @@ struct ContentView: View {
     
     var body: some View {
         NavigationStack {
-            VStack(spacing: 24) {
-                // Header
-                VStack(spacing: 8) {
-                    Image(systemName: "shippingbox.fill")
-                        .font(.system(size: 50))
-                        .foregroundStyle(.blue.gradient)
-                    
-                    Text("Shipping Label Generator")
-                        .font(.title)
-                        .fontWeight(.bold)
-                    
-                    Text("Create shipping labels from your contacts in seconds")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+            Group {
+                #if os(iOS)
+                ScrollView {
+                    formContent
                 }
-                .padding(.top, 20)
-                
-                // From Section
-                GroupBox {
-                    VStack(alignment: .leading, spacing: 16) {
-                        HStack {
-                            Label("Sender Information", systemImage: "person.fill")
-                                .font(.headline)
-                                .foregroundStyle(.blue)
-                            
-                            Spacer()
-                            
-                            if !contactsManager.contacts.isEmpty {
-                                Menu {
-                                    ForEach(contactsManager.contacts) { contact in
-                                        Button(contact.displayName) {
-                                            fillFromContact(contact)
-                                        }
-                                    }
-                                } label: {
-                                    Label("From Contacts", systemImage: "person.crop.circle.fill")
-                                        .font(.caption)
-                                }
-                                .menuStyle(.borderlessButton)
-                                .fixedSize()
-                            }
-                        }
-                        
-                        TextField("Name", text: $fromName)
-                            .textFieldStyle(.roundedBorder)
-                        
-                        TextField("Street Address", text: $fromAddress)
-                            .textFieldStyle(.roundedBorder)
-                        
-                        HStack(spacing: 12) {
-                            TextField("City", text: $fromCity)
-                                .textFieldStyle(.roundedBorder)
-                            
-                            TextField("State", text: $fromState)
-                                .textFieldStyle(.roundedBorder)
-                                .frame(width: 80)
-                            
-                            TextField("ZIP", text: $fromZip)
-                                .textFieldStyle(.roundedBorder)
-                                .frame(width: 100)
-                        }
-                    }
-                    .padding(8)
-                }
-                
-                // To Section
-                GroupBox {
-                    VStack(alignment: .leading, spacing: 16) {
-                        HStack {
-                            Label("Recipient Information", systemImage: "location.fill")
-                                .font(.headline)
-                                .foregroundStyle(.green)
-                            
-                            Spacer()
-                            
-                            if !contactsManager.contacts.isEmpty {
-                                Menu {
-                                    ForEach(contactsManager.contacts) { contact in
-                                        Button(contact.displayName) {
-                                            fillToContact(contact)
-                                        }
-                                    }
-                                } label: {
-                                    Label("From Contacts", systemImage: "person.crop.circle.fill")
-                                        .font(.caption)
-                                }
-                                .menuStyle(.borderlessButton)
-                                .fixedSize()
-                            }
-                        }
-                        
-                        TextField("Name", text: $toName)
-                            .textFieldStyle(.roundedBorder)
-                        
-                        TextField("Street Address", text: $toAddress)
-                            .textFieldStyle(.roundedBorder)
-                        
-                        HStack(spacing: 12) {
-                            TextField("City", text: $toCity)
-                                .textFieldStyle(.roundedBorder)
-                            
-                            TextField("State", text: $toState)
-                                .textFieldStyle(.roundedBorder)
-                                .frame(width: 80)
-                            
-                            TextField("ZIP", text: $toZip)
-                                .textFieldStyle(.roundedBorder)
-                                .frame(width: 100)
-                        }
-                    }
-                    .padding(8)
-                }
-                
-                // Generate Button
-                Button {
-                    showingPreview = true
-                } label: {
-                    Label("Generate Shipping Label", systemImage: "doc.badge.plus")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
+                .safeAreaInset(edge: .bottom) {
+                    generateButton
                         .padding()
-                        .background(isFormValid ? Color.accentColor : Color.gray)
-                        .foregroundStyle(.white)
-                        .cornerRadius(10)
                 }
-                .disabled(!isFormValid)
-                .buttonStyle(.plain)
-                .padding(.top, 8)
+                #else
+                VStack(spacing: 24) {
+                    formContent
+                }
+                #endif
             }
-            .padding()
+            #if os(macOS)
+            .padding(.horizontal)
+            .padding(.bottom)
+            .padding(.top, 16)
             .frame(width: 450, height: 650)
-            .navigationTitle("Shipping Labels")
+            #else
+            .padding()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            #endif
+            #if os(iOS)
+            .navigationTitle("Shipping Label Generator")
+            .navigationBarTitleDisplayMode(.inline)
+            #else
+            .navigationTitle("")
+            #endif
             .task {
                 // Run contacts loading on background thread
                 Task.detached {
@@ -200,6 +98,153 @@ struct ContentView: View {
                 )
             }
         }
+    }
+    
+    @ViewBuilder
+    private var formContent: some View {
+        VStack(spacing: 16) {
+            // Header
+            VStack(spacing: 6) {
+                Image(systemName: "shippingbox.fill")
+                    #if os(iOS)
+                    .font(.system(size: 40))
+                    #else
+                    .font(.system(size: 64))
+                    #endif
+                    .foregroundStyle(.blue.gradient)
+                Text("Shipping Label Generator")
+                    .font(.largeTitle)
+                    .fontWeight(.bold)
+                    .multilineTextAlignment(.center)
+            }
+
+            // Form sections
+
+            // From Section
+            GroupBox {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        Label("Sender Information", systemImage: "person.fill")
+                            .font(.headline)
+                            .foregroundStyle(.blue)
+                        
+                        Spacer()
+                        
+                        if !contactsManager.contacts.isEmpty {
+                            Menu {
+                                ForEach(contactsManager.contacts) { contact in
+                                    Button(contact.displayName) {
+                                        fillFromContact(contact)
+                                    }
+                                }
+                            } label: {
+                                Label("From Contacts", systemImage: "person.crop.circle.fill")
+                                    .font(.caption)
+                            }
+                            .menuStyle(.borderlessButton)
+                            .fixedSize()
+                        }
+                    }
+                    
+                    TextField("Name", text: $fromName)
+                        .textFieldStyle(.roundedBorder)
+                    
+                    TextField("Street Address", text: $fromAddress)
+                        .textFieldStyle(.roundedBorder)
+                    
+                    HStack(spacing: 12) {
+                        TextField("City", text: $fromCity)
+                            .textFieldStyle(.roundedBorder)
+                        
+                        TextField("State", text: $fromState)
+                            .textFieldStyle(.roundedBorder)
+                            .frame(width: 80)
+                        
+                        TextField("ZIP", text: $fromZip)
+                            .textFieldStyle(.roundedBorder)
+                            .frame(width: 100)
+                    }
+                }
+                .padding(6)
+            }
+            
+            // To Section
+            GroupBox {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        Label("Recipient Information", systemImage: "location.fill")
+                            .font(.headline)
+                            .foregroundStyle(.green)
+                        
+                        Spacer()
+                        
+                        if !contactsManager.contacts.isEmpty {
+                            Menu {
+                                ForEach(contactsManager.contacts) { contact in
+                                    Button(contact.displayName) {
+                                        fillToContact(contact)
+                                    }
+                                }
+                            } label: {
+                                Label("From Contacts", systemImage: "person.crop.circle.fill")
+                                    .font(.caption)
+                            }
+                            .menuStyle(.borderlessButton)
+                            .fixedSize()
+                        }
+                    }
+                    
+                    TextField("Name", text: $toName)
+                        .textFieldStyle(.roundedBorder)
+                    
+                    TextField("Street Address", text: $toAddress)
+                        .textFieldStyle(.roundedBorder)
+                    
+                    HStack(spacing: 12) {
+                        TextField("City", text: $toCity)
+                            .textFieldStyle(.roundedBorder)
+                        
+                        TextField("State", text: $toState)
+                            .textFieldStyle(.roundedBorder)
+                            .frame(width: 80)
+                        
+                        TextField("ZIP", text: $toZip)
+                            .textFieldStyle(.roundedBorder)
+                            .frame(width: 100)
+                    }
+                }
+                .padding(6)
+            }
+            
+            #if os(macOS)
+            generateButton
+                .padding(.top, 4)
+            #endif
+        }
+    }
+
+    @ViewBuilder
+    private var generateButton: some View {
+        Button {
+            showingPreview = true
+        } label: {
+            Label("Generate Shipping Label", systemImage: "doc.badge.plus")
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                #if os(macOS)
+                .padding()
+                .background(isFormValid ? Color.accentColor : Color.gray)
+                .foregroundStyle(.white)
+                .cornerRadius(10)
+                #endif
+        }
+        .disabled(!isFormValid)
+        #if os(macOS)
+        .buttonStyle(.plain)
+        #else
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+        #endif
     }
     
     private var isFormValid: Bool {
