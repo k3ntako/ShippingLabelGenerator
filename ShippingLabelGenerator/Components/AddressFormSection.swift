@@ -19,7 +19,7 @@ struct AddressFormSection: View {
 
     var body: some View {
         GroupBox {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Label(title, systemImage: icon)
                         .font(.headline)
@@ -62,7 +62,7 @@ struct AddressFormSection: View {
                         .frame(width: 100)
                 }
             }
-            .padding(6)
+            .padding(8)
         }
     }
 }

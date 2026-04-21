@@ -53,8 +53,10 @@ struct ContentView: View {
                         .padding()
                 }
                 #else
-                VStack(spacing: 24) {
+                VStack {
+                    Spacer(minLength: 0)
                     formContent
+                    Spacer(minLength: 0)
                 }
                 #endif
             }
@@ -93,17 +95,18 @@ struct ContentView: View {
 
     @ViewBuilder
     private var formContent: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 20) {
             // Header
-            VStack(spacing: 6) {
+            VStack(spacing: 8) {
                 Image(systemName: "shippingbox.fill")
                     .font(.system(size: AppConstants.Platform.headerIconSize))
                     .foregroundStyle(.blue.gradient)
                 Text("Shipping Label Generator")
-                    .font(.largeTitle)
+                    .font(.title)
                     .fontWeight(.bold)
                     .multilineTextAlignment(.center)
             }
+            .padding(.bottom, 4)
 
             AddressFormSection(
                 title: "Sender Information",
@@ -133,7 +136,7 @@ struct ContentView: View {
 
             #if os(macOS)
             generateButton
-                .padding(.top, 4)
+                .padding(.top, 8)
             #endif
         }
     }

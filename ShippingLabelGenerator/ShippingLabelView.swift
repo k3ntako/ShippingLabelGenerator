@@ -33,14 +33,18 @@ struct ShippingLabelView: View {
                 toSection
                 if showDivider {
                     Divider()
-                        .padding(.vertical, 8)
+                        .padding(.vertical, 32)
+                } else {
+                    Spacer().frame(height: 48)
                 }
                 fromSection
             } else {
                 fromSection
                 if showDivider {
                     Divider()
-                        .padding(.vertical, 8)
+                        .padding(.vertical, 32)
+                } else {
+                    Spacer().frame(height: 48)
                 }
                 toSection
             }

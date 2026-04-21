@@ -52,12 +52,12 @@ enum AppConstants {
         static let homeNavigationTitle = "Shipping Label Generator"
         static let homeTopPadding: CGFloat = 0       // uniform .padding() handles it
         #else
-        static let headerIconSize: CGFloat = 64
+        static let headerIconSize: CGFloat = 44
         static let homeNavigationTitle = ""
-        static let homeTopPadding: CGFloat = 16
+        static let homeTopPadding: CGFloat = 12
         #endif
-        static let windowWidth: CGFloat = 450
-        static let windowHeight: CGFloat = 650
+        static let windowWidth: CGFloat = 480
+        static let windowHeight: CGFloat = 580
     }
 }
 
